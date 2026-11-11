@@ -5,7 +5,7 @@ from datetime import datetime
 db = SQLAlchemy()
 
 
-# 1. UNIFIED USER MODEL
+
 class User(db.Model):
     __tablename__ = 'users'
     user_id = db.Column(db.Integer, primary_key=True)
@@ -22,7 +22,7 @@ class User(db.Model):
     staff_profile = db.relationship('Staff_Profile', backref='user',uselist=False)
 
 
-# 2. STAFF PROFILE MODEL
+
 class Staff_Profile(db.Model):
 
     __tablename__ = 'staff_profile'
@@ -33,7 +33,7 @@ class Staff_Profile(db.Model):
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
 
 
-# 3. TREK MODEL
+
 class Trek(db.Model):
 
     __tablename__ = 'trek_details'
@@ -53,7 +53,7 @@ class Trek(db.Model):
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
 
 
-# 4. BOOKING MODEL
+
 class Booking(db.Model):
 
     __tablename__ = 'booking'

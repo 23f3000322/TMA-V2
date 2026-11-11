@@ -1,13 +1,21 @@
 from flask import Flask
 from models import db , User , Staff_Profile, Trek ,Booking
+from config import Config
+from flask_jwt_extended import JWTManager
+from werkzeug.security import generate_password_hash
+from auth.routes import auth_bp
+
+from flask_cors import CORS
 
 app = Flask(__name__)
+CORS(app, resources={r"/api/*": {"origins": "http://localhost:5173"}})
+app.config.from_object(Config)
 
-app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///tma-v2.db'
-app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
-app.config["SECRET_KEY"] = "trek-secret-key"
+jwt = JWTManager(app)
+
 
 db.init_app(app)
+app.register_blueprint(auth_bp, url_prefix="/api")
 
 with app.app_context():
     db.create_all()
@@ -16,13 +24,16 @@ with app.app_context():
 
     if existing_admin is None:
         new_admin = User(
-            username="admin",
-            user_email="admin@gmail.com",
-            user_password="password",
-            user_name="System_Admin",
-            user_phone="0123456789",
+            username = "admin",
+            user_email = "admin@tma.local",
+            user_password=generate_password_hash("TMA_Admin@2026#V2"),
+            user_name = "System Admin",
+            user_phone = "9876543210",
             role = "Admin",
-            status="active"
+            status = "active"
         )
         db.session.add(new_admin)
         db.session.commit()
+        
+if __name__ == "__main__":
+    app.run(debug=True)
