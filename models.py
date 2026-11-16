@@ -48,6 +48,7 @@ class Trek(db.Model):
     start_date = db.Column(db.DateTime, nullable=False)
     end_date = db.Column(db.DateTime, nullable=False)
     status = db.Column(db.String(100), nullable=False, default='Pending')
+    progress_status = db.Column(db.String(100), nullable=False, default='Not Started')
     staff_id = db.Column(db.Integer,db.ForeignKey('users.user_id'))
     staff = db.relationship('User',backref='assigned_treks',foreign_keys=[staff_id])
     created_at = db.Column(db.DateTime, default=datetime.utcnow)

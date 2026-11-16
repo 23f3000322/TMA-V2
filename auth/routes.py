@@ -583,3 +583,169 @@ def admin_search():
         ]
     }), 200
 
+
+
+
+# staff dshbord
+
+@auth_bp.route("/staff/treks", methods=["GET"])
+@role_required("Trek Staff")
+def get_assigned_treks():
+
+    staff_id = int(get_jwt_identity())
+
+    treks = Trek.query.filter_by(staff_id=staff_id).all()
+
+    trek_list = []
+
+    for trek in treks:
+
+        registered_trekkers = Booking.query.filter_by(
+            trek_id=trek.trek_id,
+            booking_status="Booked"
+        ).count()
+
+        trek_list.append({
+            "trek_id": trek.trek_id,
+            "trek_name": trek.trek_name,
+            "location": trek.location,
+            "difficulty": trek.difficulty,
+            "duration": trek.duration,
+            "available_slots": trek.available_slots,
+            "status": trek.status,
+            "start_date": trek.start_date.isoformat(),
+            "end_date": trek.end_date.isoformat(),
+            "registered_trekkers": registered_trekkers,
+            "progress_status": trek.progress_status,
+        })
+
+    return jsonify(trek_list), 200
+
+
+
+
+@auth_bp.route("/staff/treks/<int:trek_id>/slots", methods=["PUT"])
+@role_required("Trek Staff")
+def update_trek_slots(trek_id):
+
+    staff_id = int(get_jwt_identity())
+
+    trek = Trek.query.filter_by(
+        trek_id=trek_id,
+        staff_id=staff_id
+    ).first()
+
+    if not trek:
+        return jsonify({"message": "Trek not found or not assigned to you"}), 404
+
+    data = request.get_json()
+
+    try:
+        slots = int(data.get("available_slots"))
+    except (TypeError, ValueError):
+        return jsonify({"message": "Enter a valid number of slots"}), 400
+
+    if slots < 0:
+        return jsonify({"message": "Slots cannot be negative"}), 400
+
+    trek.available_slots = slots
+    db.session.commit()
+
+    return jsonify({
+        "message": "Available slots updated successfully",
+        "available_slots": trek.available_slots
+    }), 200
+
+
+
+@auth_bp.route("/staff/treks/<int:trek_id>/status", methods=["PUT"])
+@role_required("Trek Staff")
+def update_trek_status(trek_id):
+
+    staff_id = int(get_jwt_identity())
+
+    trek = Trek.query.filter_by(
+        trek_id=trek_id,
+        staff_id=staff_id
+    ).first()
+
+    if not trek:
+        return jsonify({"message": "Trek not found or not assigned to you"}), 404
+
+    data = request.get_json()
+    status = data.get("status")
+
+    if status not in ["Open", "Closed"]:
+        return jsonify({"message": "Status must be Open or Closed"}), 400
+
+    trek.status = status
+    db.session.commit()
+
+    return jsonify({
+        "message": "Trek status updated successfully",
+        "status": trek.status
+    }), 200
+
+
+
+@auth_bp.route("/staff/treks/<int:trek_id>/participants", methods=["GET"])
+@role_required("Trek Staff")
+def get_trek_participants(trek_id):
+
+    staff_id = int(get_jwt_identity())
+
+    trek = Trek.query.filter_by(
+        trek_id=trek_id,
+        staff_id=staff_id
+    ).first()
+
+    if not trek:
+        return jsonify({"message": "Trek not found or not assigned to you"}), 404
+
+    bookings = Booking.query.filter_by(
+        trek_id=trek_id,
+        booking_status="Booked"
+    ).all()
+
+    participant_list = []
+
+    for booking in bookings:
+        participant_list.append({
+            "user_id": booking.user.user_id,
+            "name": booking.user.user_name,
+            "email": booking.user.user_email,
+            "booking_date": booking.booking_date.isoformat(),
+            "booking_status": booking.booking_status
+        })
+
+    return jsonify(participant_list), 200
+
+
+
+@auth_bp.route("/staff/treks/<int:trek_id>/progress", methods=["PUT"])
+@role_required("Trek Staff")
+def update_trek_progress(trek_id):
+
+    staff_id = int(get_jwt_identity())
+
+    trek = Trek.query.filter_by(
+        trek_id=trek_id,
+        staff_id=staff_id
+    ).first()
+
+    if not trek:
+        return jsonify({"message": "Trek not found or not assigned to you"}), 404
+
+    data = request.get_json()
+    progress = data.get("progress_status")
+
+    if progress not in ["Not Started", "Started", "Ongoing", "Completed"]:
+        return jsonify({"message": "Invalid trek progress status"}), 400
+
+    trek.progress_status = progress
+    db.session.commit()
+
+    return jsonify({
+        "message": "Trek progress updated successfully",
+        "progress_status": trek.progress_status
+    }), 200
