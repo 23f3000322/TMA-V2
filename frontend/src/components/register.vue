@@ -131,34 +131,3 @@ async function registerUser() {
         </p>
     </div>
 </template>
-
-<style scoped>
-.register-container {
-    width: 350px;
-    margin: 50px auto;
-    padding: 25px;
-    text-align: center;
-    border: 1px solid #ccc;
-    border-radius: 10px;
-}
-
-input, select {
-    width: 100%;
-    padding: 10px;
-    margin: 10px 0;
-    box-sizing: border-box;
-}
-
-button {
-    padding: 10px 20px;
-    cursor: pointer;
-}
-
-.error {
-    color: red;
-}
-
-.success {
-    color: green;
-}
-</style>

@@ -89,34 +89,3 @@ async function loginUser() {
         </p>
     </div>
 </template>
-
-<style scoped>
-.login-container {
-    width: 350px;
-    margin: 80px auto;
-    padding: 25px;
-    text-align: center;
-    border: 1px solid #ccc;
-    border-radius: 10px;
-}
-
-input {
-    width: 100%;
-    padding: 10px;
-    margin: 10px 0;
-    box-sizing: border-box;
-}
-
-button {
-    padding: 10px 20px;
-    cursor: pointer;
-}
-
-.error {
-    color: red;
-}
-
-.success {
-    color: green;
-}
-</style>
