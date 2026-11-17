@@ -400,4 +400,173 @@ tr:nth-child(even) {
         grid-template-columns: 1fr;
     }
 }
+
 }
+
+
+/* Trekker Dashboard */
+
+.trekker-layout {
+    display: flex;
+    min-height: 100vh;
+    width: 100%;
+    background: #f4f6f9;
+    color: #263238;
+    text-align: left;
+}
+
+.trekker-sidebar {
+    width: 250px;
+    min-width: 250px;
+    background: #263445;
+    color: white;
+    padding: 25px 18px;
+}
+
+.trekker-sidebar h2 {
+    color: white;
+    font-size: 23px;
+    margin-bottom: 35px;
+}
+
+.trekker-sidebar ul {
+    list-style: none;
+    padding: 0;
+}
+
+.trekker-sidebar li {
+    color: #dce3eb;
+    padding: 13px 15px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 16px;
+    margin-bottom: 10px;
+}
+
+.trekker-sidebar li:hover {
+    background: #3b5068;
+    color: white;
+}
+
+.trekker-main {
+    flex: 1;
+    min-width: 0;
+    padding: 35px;
+}
+
+.trekker-header {
+    background: white;
+    padding: 25px 30px;
+    border-radius: 10px;
+    margin-bottom: 30px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+}
+
+.trekker-header h1 {
+    font-size: 28px;
+    margin: 0 0 8px;
+    color: #263445;
+}
+
+.trekker-header p {
+    color: #77818c;
+    font-size: 15px;
+}
+
+.trekker-content {
+    background: white;
+    padding: 25px;
+    border-radius: 10px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+}
+
+.trekker-content h2 {
+    color: #263445;
+    margin-bottom: 20px;
+}
+
+.trekker-content p {
+    margin-bottom: 12px;
+    color: #59636e;
+}
+
+.trekker-content button {
+    padding: 10px 18px;
+    background: #263445;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+.trekker-content button:hover {
+    background: #3b5068;
+}
+
+@media (max-width: 768px) {
+    .trekker-layout {
+        flex-direction: column;
+    }
+
+    .trekker-sidebar {
+        width: 100%;
+        min-width: 0;
+    }
+
+    .trekker-sidebar ul {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 5px;
+    }
+
+    .trekker-main {
+        padding: 18px;
+    }
+}
+
+
+
+.profile-form {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    max-width: 500px;
+}
+
+.profile-form label {
+    font-weight: bold;
+    color: #263445;
+}
+
+.profile-form input,
+.profile-form select {
+    padding: 11px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    font-size: 15px;
+    margin-bottom: 10px;
+}
+
+.profile-form button {
+    width: fit-content;
+    margin-top: 10px;
+}
+
+.profile-form button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.trek-card {
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    padding: 20px;
+    margin-top: 20px;
+    background: #f9fafb;
+}
+
+.trek-card h3 {
+    color: #263445;
+    margin-top: 0;
+}
+
