@@ -937,7 +937,6 @@ async function getBookings() {
                 <td>{{ booking.payment_status || 'N/A' }}</td>
             </tr>
         </tbody>
-
     </table>
 
     <p v-else-if="!bookingsError">
