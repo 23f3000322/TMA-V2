@@ -64,6 +64,11 @@ const newStaff = ref({
     gender: ''
 })
 
+
+const bookings = ref([])
+const bookingsError = ref('')
+
+
 const editingTrek = ref(false)
 const editTrekId = ref(null)
 
@@ -77,6 +82,8 @@ const editTrekData = ref({
     start_date: '',
     end_date: ''
 })
+
+
 
 async function getTreks() {
     const token = sessionStorage.getItem('access_token')
@@ -453,6 +460,9 @@ function selectSection(section) {
     else if (section === 'Manage Users') {
         getUsers()
     }
+    else if (section === 'Bookings') {
+    getBookings()
+    }
 }
 
 async function getStats() {
@@ -482,6 +492,35 @@ async function getStats() {
 onMounted(() => {
     getStats()
 })
+
+async function getBookings() {
+    const token = sessionStorage.getItem('access_token')
+
+    try {
+        const response = await fetch(
+            'http://127.0.0.1:5000/api/admin/bookings',
+            {
+                headers: {
+                    'Authorization': 'Bearer ' + token
+                }
+            }
+        )
+
+        const data = await response.json()
+
+        if (!response.ok) {
+            bookingsError.value = data.message || 'Unable to load bookings'
+            return
+        }
+
+        bookings.value = data
+        bookingsError.value = ''
+
+    } catch (err) {
+        bookingsError.value = 'Cannot connect to Flask backend'
+    }
+}
+
 </script>
 
 <template>
@@ -859,6 +898,50 @@ onMounted(() => {
 
     <p v-else-if="!usersError">
         No Trekker users found.
+    </p>
+
+</div>
+
+<div v-else-if="activeSection === 'Bookings'" class="section-content">
+
+    <h1>All Booking Records</h1>
+
+    <p v-if="bookingsError" class="error">
+        {{ bookingsError }}
+    </p>
+
+    <table v-if="bookings.length > 0" class="data-table">
+
+        <thead>
+            <tr>
+                <th>Booking ID</th>
+                <th>User ID</th>
+                <th>Username</th>
+                <th>Trek ID</th>
+                <th>Trek Name</th>
+                <th>Booking Date</th>
+                <th>Booking Status</th>
+                <th>Payment Status</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            <tr v-for="booking in bookings" :key="booking.booking_id">
+                <td>{{ booking.booking_id }}</td>
+                <td>{{ booking.user_id }}</td>
+                <td>{{ booking.username }}</td>
+                <td>{{ booking.trek_id }}</td>
+                <td>{{ booking.trek_name }}</td>
+                <td>{{ booking.booking_date }}</td>
+                <td>{{ booking.booking_status }}</td>
+                <td>{{ booking.payment_status || 'N/A' }}</td>
+            </tr>
+        </tbody>
+
+    </table>
+
+    <p v-else-if="!bookingsError">
+        No booking records found.
     </p>
 
 </div>

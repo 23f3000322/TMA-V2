@@ -320,6 +320,24 @@ def update_trek(trek_id):
         trek.start_date = datetime.fromisoformat(data["start_date"])
     if "end_date" in data:
         trek.end_date = datetime.fromisoformat(data["end_date"])
+    
+    if "status" in data:
+        status = data["status"]
+
+        if status not in ["Pending", "Approved", "Open", "Closed", "Completed"]:
+            return jsonify({"message": "Invalid trek status"}), 400
+
+        trek.status = status
+
+        if status == "Completed":
+            Booking.query.filter_by(
+                trek_id=trek_id,
+                booking_status="Booked"
+            ).update(
+                {"booking_status": "Completed"},
+                synchronize_session=False
+            )
+
     db.session.commit()
     return jsonify({"message": "Trek updated successfully"}), 200
 
@@ -722,6 +740,7 @@ def get_trek_participants(trek_id):
 
 
 
+
 @auth_bp.route("/staff/treks/<int:trek_id>/progress", methods=["PUT"])
 @role_required("Trek Staff")
 def update_trek_progress(trek_id):
@@ -742,13 +761,32 @@ def update_trek_progress(trek_id):
     if progress not in ["Not Started", "Started", "Ongoing", "Completed"]:
         return jsonify({"message": "Invalid trek progress status"}), 400
 
+    if trek.status == "Completed" and progress != "Completed":
+        return jsonify({"message": "Completed trek cannot be reopened"}), 400
+
     trek.progress_status = progress
+    completed_bookings = 0
+
+    if progress == "Completed":
+        trek.status = "Completed"
+
+        completed_bookings = Booking.query.filter_by(
+            trek_id=trek_id,
+            booking_status="Booked"
+        ).update(
+            {"booking_status": "Completed"},
+            synchronize_session=False
+        )
+
     db.session.commit()
 
     return jsonify({
         "message": "Trek progress updated successfully",
-        "progress_status": trek.progress_status
+        "progress_status": trek.progress_status,
+        "trek_status": trek.status,
+        "completed_bookings": completed_bookings
     }), 200
+
 
 
 
