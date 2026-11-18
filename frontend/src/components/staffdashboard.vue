@@ -2,6 +2,8 @@
 <script setup>
 import { ref, onMounted, computed } from 'vue'
 
+const emit = defineEmits(['logout'])
+
 const section = ref('overview')
 const treks = ref([])
 const error = ref('')
@@ -9,6 +11,7 @@ const message = ref('')
 
 const participants = ref([])
 const selectedTrek = ref('')
+const editingTrek = ref(null)
 
 
 const totalTrekkers = computed(() => {
@@ -165,6 +168,7 @@ async function getParticipants(trek_id) {
 
 </script>
 
+
 <template>
     <div class="staff-dashboard">
 
@@ -172,126 +176,178 @@ async function getParticipants(trek_id) {
             <h2>Trek Manager</h2>
 
             <nav>
-                <a @click="section = 'overview'">Overview</a>
-                <a @click="section = 'treks'">My Treks</a>
-                <a @click="section = 'participants'">Participants</a>
+                <a class="nav-link" @click="section = 'overview'">Overview</a>
+                <a class="nav-link" @click="section = 'treks'">My Treks</a>
+                <a class="nav-link" @click="section = 'participants'">Participants</a>
             </nav>
         </aside>
 
         <main class="staff-main">
 
-            <header class="staff-header">
+            <header class="staff-header d-flex justify-content-between align-items-center">
                 <div>
                     <h1>Staff Dashboard</h1>
                     <p>Manage your assigned treks and participants.</p>
                 </div>
+                <button class="btn btn-danger" @click="emit('logout')">Logout</button>
             </header>
 
-<section v-if="section === 'overview'">
-    <h2>Overview</h2>
-    <p>Welcome to your Trek Staff Dashboard!</p>
+            <section v-if="section === 'overview'" class="card p-4 mb-4">
 
-    <div class="staff-stats">
+                <h2>Overview</h2>
+                <p>Welcome to your Trek Staff Dashboard!</p>
 
-        <div class="staff-stat-card">
-            <h3>Assigned Treks</h3>
-            <h1>{{ treks.length }}</h1>
-        </div>
+                <div class="staff-stats">
 
-        <div class="staff-stat-card">
-            <h3>Registered Trekkers</h3>
-            <h1>{{ totalTrekkers }}</h1>
-        </div>
+                    <div class="staff-stat-card">
+                        <h3>Assigned Treks</h3>
+                        <h1>{{ treks.length }}</h1>
+                    </div>
 
-        <div class="staff-stat-card">
-            <h3>Open Treks</h3>
-            <h1>{{ openTreks }}</h1>
-        </div>
+                    <div class="staff-stat-card">
+                        <h3>Registered Trekkers</h3>
+                        <h1>{{ totalTrekkers }}</h1>
+                    </div>
 
-        <div class="staff-stat-card">
-            <h3>Completed Treks</h3>
-            <h1>{{ completedTreks }}</h1>
-        </div>
+                    <div class="staff-stat-card">
+                        <h3>Open Treks</h3>
+                        <h1>{{ openTreks }}</h1>
+                    </div>
 
-    </div>
-</section>
+                    <div class="staff-stat-card">
+                        <h3>Completed Treks</h3>
+                        <h1>{{ completedTreks }}</h1>
+                    </div>
 
-            <section v-if="section === 'treks'">
+                </div>
+            </section>
+
+            <section v-if="section === 'treks'" class="card p-4 mb-4">
+
                 <h2>My Assigned Treks</h2>
 
-                <p v-if="error">{{ error }}</p>
+                <p v-if="error" class="text-danger">{{ error }}</p>
 
-                <div v-for="trek in treks" :key="trek.trek_id">
-                    <h3>{{ trek.trek_name }}</h3>
-                    <p>Location: {{ trek.location }}</p>
-                    <p>Difficulty: {{ trek.difficulty }}</p>
-                    <p>Duration: {{ trek.duration }} days</p>
-                    <p>Available Slots: {{ trek.available_slots }}</p>
-
-                    <input type="number" v-model.number="trek.available_slots" min="0">
-                    <button @click="updateSlots(trek)">Update Slots</button>
-
-                    <p>Registered Trekkers: {{ trek.registered_trekkers }}</p>
-                    <p>Status: {{ trek.status }}</p>
-
-                    <label>Trek Status:</label>
-                    <select v-model="trek.status">
-                        <option value="Open">Open</option>
-                        <option value="Closed">Closed</option>
-                    </select>
-
-                    <button @click="updateStatus(trek)">Update Status</button>
-
-<div>
-    <label>Trek Progress:</label>
-
-    <select v-model="trek.progress_status">
-        <option value="Not Started">Not Started</option>
-        <option value="Started">Started</option>
-        <option value="Ongoing">Ongoing</option>
-        <option value="Completed">Completed</option>
-    </select>
-
-    <button @click="updateProgress(trek)">Update Progress</button>
-</div>
-
-<p>{{ message }}</p>
-
-                    <p>{{ message }}</p>
+                <div class="table-responsive">
+                    <table class="table table-striped table-bordered table-hover align-middle">
+                        <thead class="table-dark">
+                            <tr>
+                                <th>Trek Name</th>
+                                <th>Location</th>
+                                <th>Difficulty</th>
+                                <th>Duration</th>
+                                <th>Available Slots</th>
+                                <th>Registered Trekkers</th>
+                                <th>Status</th>
+                                <th>Progress</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <template v-for="trek in treks" :key="trek.trek_id">
+                                <tr>
+                                    <td>{{ trek.trek_name }}</td>
+                                    <td>{{ trek.location }}</td>
+                                    <td>{{ trek.difficulty }}</td>
+                                    <td>{{ trek.duration }} days</td>
+                                    <td>{{ trek.available_slots }}</td>
+                                    <td>{{ trek.registered_trekkers }}</td>
+                                    <td>{{ trek.status }}</td>
+                                    <td>{{ trek.progress_status }}</td>
+                                    <td>
+                                        <button class="btn btn-primary btn-sm" @click="editingTrek = editingTrek === trek.trek_id ? null : trek.trek_id">
+                                            {{ editingTrek === trek.trek_id ? 'Close' : 'Edit' }}
+                                        </button>
+                                    </td>
+                                </tr>
+                                <tr v-if="editingTrek === trek.trek_id">
+                                    <td colspan="9">
+                                        <div class="row g-3">
+                                            <div class="col-md-4">
+                                                <label class="form-label">Available Slots</label>
+                                                <input type="number" v-model.number="trek.available_slots" min="0" class="form-control">
+                                                <button class="btn btn-success btn-sm mt-2" @click="updateSlots(trek)">Update Slots</button>
+                                            </div>
+                                            <div class="col-md-4">
+                                                <label class="form-label">Trek Status</label>
+                                                <select v-model="trek.status" class="form-select">
+                                                    <option value="Open">Open</option>
+                                                    <option value="Closed">Closed</option>
+                                                </select>
+                                                <button class="btn btn-primary btn-sm mt-2" @click="updateStatus(trek)">Update Status</button>
+                                            </div>
+                                            <div class="col-md-4">
+                                                <label class="form-label">Trek Progress</label>
+                                                <select v-model="trek.progress_status" class="form-select">
+                                                    <option value="Not Started">Not Started</option>
+                                                    <option value="Started">Started</option>
+                                                    <option value="Ongoing">Ongoing</option>
+                                                    <option value="Completed">Completed</option>
+                                                </select>
+                                                <button class="btn btn-primary btn-sm mt-2" @click="updateProgress(trek)">Update Progress</button>
+                                            </div>
+                                        </div>
+                                        <p class="mt-3 mb-0">{{ message }}</p>
+                                    </td>
+                                </tr>
+                            </template>
+                        </tbody>
+                    </table>
                 </div>
 
-                <p v-if="treks.length === 0 && !error">
+                <p v-if="treks.length === 0 && !error" class="text-muted">
                     No assigned treks found.
                 </p>
             </section>
 
+            <section v-if="section === 'participants'" class="card p-4 mb-4">
 
-<section v-if="section === 'participants'">
-    <h2>Participants</h2>
+                <h2>Participants</h2>
 
-    <div v-for="trek in treks" :key="trek.trek_id">
-        <h3>{{ trek.trek_name }}</h3>
-        <button @click="getParticipants(trek.trek_id)">
-            View Participants
-        </button>
-    </div>
+                <div class="table-responsive">
+                    <table class="table table-striped table-bordered table-hover align-middle">
+                        <thead class="table-dark">
+                            <tr>
+                                <th>Trek ID</th>
+                                <th>Trek Name</th>
+                                <th>Location</th>
+                                <th>Participants</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr v-for="trek in treks" :key="trek.trek_id">
+                                <td>{{ trek.trek_id }}</td>
+                                <td>{{ trek.trek_name }}</td>
+                                <td>{{ trek.location }}</td>
+                                <td>{{ trek.registered_trekkers }}</td>
+                                <td>
+                                    <button class="btn btn-primary btn-sm" @click="getParticipants(trek.trek_id)">
+                                        View Participants
+                                    </button>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
 
-    <div v-if="selectedTrek !== ''">
-        <h3>Registered Trekkers</h3>
+                <div v-if="selectedTrek !== ''" class="card p-4 mt-3">
 
-        <p v-if="participants.length === 0">
-            No participants registered yet.
-        </p>
+                    <h3>Registered Trekkers</h3>
 
-        <div v-for="person in participants" :key="person.user_id">
-            <p>Name: {{ person.name }}</p>
-            <p>Email: {{ person.email }}</p>
-            <p>Booking Date: {{ person.booking_date }}</p>
-            <p>Booking Status: {{ person.booking_status }}</p>
-            <hr>
-        </div>
-    </div>
-</section>
+                    <p v-if="participants.length === 0" class="text-muted">
+                        No participants registered yet.
+                    </p>
+
+                    <div v-for="person in participants" :key="person.user_id" class="border rounded p-3 mb-3">
+                        <p>Name: {{ person.name }}</p>
+                        <p>Email: {{ person.email }}</p>
+                        <p>Booking Date: {{ person.booking_date }}</p>
+                        <p>Booking Status: {{ person.booking_status }}</p>
+                        <hr>
+                    </div>
+                </div>
+            </section>
 
         </main>
 

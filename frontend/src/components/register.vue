@@ -62,72 +62,52 @@ async function registerUser() {
 </script>
 
 <template>
-    <div class="register-container">
-        <h2>Trekking Management Application</h2>
-        <h3>Trekker Registration</h3>
+    <div class="login-page">
+        <div class="register-container">
+            <h2>Trekker's Spot</h2>
+            <p class="login-subtitle">Your Trekking Destination Starts Here</p>
 
-        <form @submit.prevent="registerUser">
-            <input
-                type="text"
-                v-model="username"
-                placeholder="Enter Username"
-                required
-            />
+            <h3>Trekker Registration</h3>
 
-            <input
-                type="text"
-                v-model="name"
-                placeholder="Enter Full Name"
-                required
-            />
+            <form @submit.prevent="registerUser">
+                <input type="text" v-model="username"
+                    placeholder="Enter Username" required />
 
-            <input
-                type="email"
-                v-model="email"
-                placeholder="Enter Email"
-                required
-            />
+                <input type="text" v-model="name"
+                    placeholder="Enter Full Name" required />
 
-            <input
-                type="password"
-                v-model="password"
-                placeholder="Enter Password"
-                required
-            />
+                <input type="email" v-model="email"
+                    placeholder="Enter Email" required />
 
-            <input
-                type="tel"
-                v-model="phone"
-                placeholder="Enter Phone Number"
-                required
-            />
+                <input type="password" v-model="password"
+                    placeholder="Enter Password" required />
 
-            <input
-                type="number"
-                v-model="age"
-                placeholder="Enter Age"
-                min="1"
-            />
+                <input type="tel" v-model="phone"
+                    placeholder="Enter Phone Number" required />
 
-            <select v-model="gender">
-                <option value="">Select Gender (Optional)</option>
-                <option value="Male">Male</option>
-                <option value="Female">Female</option>
-                <option value="Other">Other</option>
-            </select>
+                <input type="number" v-model="age"
+                    placeholder="Enter Age" min="1" />
 
-            <button type="submit">Register</button>
-        </form>
+                <select v-model="gender">
+                    <option value="">Select Gender (Optional)</option>
+                    <option value="Male">Male</option>
+                    <option value="Female">Female</option>
+                    <option value="Other">Other</option>
+                </select>
 
-        <p v-if="message" :class="{ error: error, success: !error }">
-            {{ message }}
-        </p>
+                <button type="submit">Register</button>
+            </form>
 
-        <p>
-            Already have an account?
-            <button type="button" @click="emit('show-login')">
-                Back to Login
-            </button>
-        </p>
+            <p v-if="message" :class="{ error: error, success: !error }">
+                {{ message }}
+            </p>
+
+            <p class="register-text">
+                Already have an account?
+                <button type="button" @click="emit('show-login')">
+                    Back to Login
+                </button>
+            </p>
+        </div>
     </div>
 </template>

@@ -10,7 +10,7 @@ from flask_caching import Cache
 from flask_cors import CORS
 
 app = Flask(__name__)
-CORS(app, resources={r"/api/*": {"origins": "http://localhost:5173"}})
+CORS(app, resources={r"/api/*": {"origins": "http://localhost:5174"}})
 app.config.from_object(Config)
 
 app.config["CACHE_TYPE"] = "RedisCache"
@@ -36,9 +36,9 @@ with app.app_context():
 
     if existing_admin is None:
         new_admin = User(
-            username = "admin",
-            user_email = "admin@tma.local",
-            user_password=generate_password_hash("TMA_Admin@2026#V2"),
+            username = "ADMIN",
+            user_email = "sonawanepratik120@gmail.com",
+            user_password=generate_password_hash("P@ssw0rd"),
             user_name = "System Admin",
             user_phone = "9876543210",
             role = "Admin",

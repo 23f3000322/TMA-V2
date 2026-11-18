@@ -1,6 +1,8 @@
 
 <script setup>
-import { ref, onMounted } from 'vue'
+import { ref, computed, onMounted } from 'vue'
+
+const emit = defineEmits(['logout'])
 
 const stats = ref({
     total_treks: 0,
@@ -12,6 +14,18 @@ const stats = ref({
 const error = ref('')
 const activeSection = ref('Dashboard')
 
+const trekSearch = ref('')
+
+const filteredTreks = computed(() => {
+    const search = trekSearch.value.toLowerCase().trim()
+
+    return treks.value.filter(trek =>
+        String(trek.trek_name || '').toLowerCase().includes(search) ||
+        String(trek.location || '').toLowerCase().includes(search) ||
+        String(trek.difficulty || '').toLowerCase().includes(search)
+    )
+})
+
 const sections = [
     'Dashboard',
     'Manage Treks',
@@ -19,7 +33,6 @@ const sections = [
     'Assign Staff',
     'Manage Users',
     'Bookings',
-    'Reports'
 ]
 
   /* manage treks*/
@@ -39,6 +52,7 @@ const newTrek = ref({
 })
 
 const trekMessage = ref('')
+const showAddTrekForm = ref(false)
 
 const staffMessage = ref('')
 const staffError = ref('')
@@ -48,11 +62,39 @@ const selectedStaff = ref({})
 const assignMessage = ref('')
 const assignError = ref('')
 const staffListError = ref('')
+const staffSearch = ref('')
+const showAddStaffForm = ref(false)
+
+const filteredStaff = computed(() => {
+    const search = staffSearch.value.toLowerCase().trim()
+
+    return staff.value.filter(member =>
+        String(member.name || '').toLowerCase().includes(search) ||
+        String(member.username || '').toLowerCase().includes(search) ||
+        String(member.email || '').toLowerCase().includes(search) ||
+        String(member.phone || '').toLowerCase().includes(search) ||
+        String(member.user_id || '').toLowerCase().includes(search)
+    )
+})
 
 // Manage Users
 const users = ref([])
 const usersError = ref('')
 const usersMessage = ref('')
+const usersSearch = ref('')
+
+const filteredUsers = computed(() => {
+    const search = usersSearch.value.toLowerCase().trim()
+
+    return users.value.filter(user =>
+        String(user.name || '').toLowerCase().includes(search) ||
+        String(user.username || '').toLowerCase().includes(search) ||
+        String(user.email || '').toLowerCase().includes(search) ||
+        String(user.phone || '').toLowerCase().includes(search) ||
+        String(user.user_id || '').toLowerCase().includes(search) ||
+        String(user.status || '').toLowerCase().includes(search)
+    )
+})
 
 const newStaff = ref({
     username: '',
@@ -523,11 +565,12 @@ async function getBookings() {
 
 </script>
 
+
 <template>
     <div class="admin-layout">
 
         <aside class="sidebar">
-            <h2>TMA V2</h2>
+            <h2>Trekker's Spot</h2>
             <p>Admin Panel</p>
 
             <div
@@ -541,18 +584,25 @@ async function getBookings() {
             </div>
         </aside>
 
-        <main class="main-content">
+        <main class="main-content container-fluid">
 
-            <div class="top-bar">
-                <h2>{{ activeSection }}</h2>
-                <span>Administrator</span>
+            <div class="top-bar d-flex justify-content-between align-items-center flex-wrap gap-3">
+                <h2 class="mb-0">{{ activeSection }}</h2>
+
+                <div class="top-bar-right d-flex align-items-center gap-3">
+                    <span>Administrator</span>
+                    <button class="logout-btn btn btn-danger" @click="emit('logout')">
+                        Logout
+                    </button>
+                </div>
             </div>
 
-            <div v-if="activeSection === 'Dashboard'">
-                <h1>Welcome, Admin!</h1>
-                <p>Trekking Management Application</p>
+            <div v-if="activeSection === 'Dashboard'" class="section-content">
 
-                <p v-if="error" class="error">{{ error }}</p>
+                <h1 class="mb-2">Welcome, Admin!</h1>
+                <p class="text-muted mb-4">Trekking Management Application</p>
+
+                <p v-if="error" class="error alert alert-danger">{{ error }}</p>
 
                 <div class="stats-container">
                     <div class="stat-card">
@@ -577,78 +627,104 @@ async function getBookings() {
                 </div>
             </div>
 
+
 <div v-else-if="activeSection === 'Manage Treks'" class="section-content">
 
-    <h1>Manage Treks</h1>
 
     <p v-if="trekMessage" class="success">{{ trekMessage }}</p>
 
-<h2>Add New Trek</h2>
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-3">
 
-<form class="trek-form" @submit.prevent="addTrek">
+        <input
+            v-model="trekSearch"
+            type="text"
+            class="form-control"
+            placeholder="Search by trek name, location or difficulty..."
+            style="max-width: 350px;"
+        >
 
-    <input v-model="newTrek.trek_name" placeholder="Trek Name" required>
+        <button
+            type="button"
+            class="btn btn-success"
+            @click="showAddTrekForm = !showAddTrekForm"
+        >
+            {{ showAddTrekForm ? 'Close Form' : '+ Add Trek' }}
+        </button>
+    </div>
 
-    <input v-model="newTrek.location" placeholder="Location" required>
+    <form
+        v-if="showAddTrekForm"
+        class="trek-form p-4 rounded border bg-light mb-4"
+        @submit.prevent="addTrek"
+    >
 
-    <select v-model="newTrek.difficulty" required>
-        <option value="" disabled>Select Difficulty</option>
-        <option>Easy</option>
-        <option>Moderate</option>
-        <option>Hard</option>
-    </select>
-    <input v-model="newTrek.duration" type="number" min="1" placeholder="Duration (days)" required>
-    <input v-model="newTrek.available_slots" type="number" min="1" placeholder="Available Slots" required>
-    <input v-model="newTrek.start_date" type="date" required>
-    <input v-model="newTrek.end_date" type="date" required>
-    <textarea v-model="newTrek.trek_description" placeholder="Trek Description" required></textarea>
-    <button type="submit">Add Trek</button>
+        <input v-model="newTrek.trek_name" class="form-control mb-3" placeholder="Trek Name" required>
+        <input v-model="newTrek.location" class="form-control mb-3" placeholder="Location" required>
 
-</form>
-
-<div v-if="editingTrek" class="edit-form">
-
-    <h2>Edit Trek</h2>
-
-    <form class="trek-form" @submit.prevent="updateTrek">
-
-        <input v-model="editTrekData.trek_name" placeholder="Trek Name" required>
-
-        <input v-model="editTrekData.location" placeholder="Location" required>
-
-        <select v-model="editTrekData.difficulty" required>
+        <select v-model="newTrek.difficulty" class="form-select mb-3" required>
+            <option value="" disabled>Select Difficulty</option>
             <option>Easy</option>
             <option>Moderate</option>
             <option>Hard</option>
         </select>
 
-        <input v-model="editTrekData.duration" type="number" min="1" placeholder="Duration" required>
+        <input v-model="newTrek.duration" type="number" min="1" class="form-control mb-3" placeholder="Duration (days)" required>
+        <input v-model="newTrek.available_slots" type="number" min="1" class="form-control mb-3" placeholder="Available Slots" required>
+        <input v-model="newTrek.start_date" type="date" class="form-control mb-3" required>
+        <input v-model="newTrek.end_date" type="date" class="form-control mb-3" required>
 
-        <input v-model="editTrekData.available_slots" type="number" min="1" placeholder="Available Slots" required>
+        <textarea v-model="newTrek.trek_description" class="form-control mb-3" placeholder="Trek Description" required></textarea>
 
-        <input v-model="editTrekData.start_date" type="date" required>
+        <button type="submit" class="btn btn-success me-2">Add Trek</button>
 
-        <input v-model="editTrekData.end_date" type="date" required>
-
-        <textarea v-model="editTrekData.trek_description" placeholder="Description" required></textarea>
-
-        <button type="submit">Update Trek</button>
-
-        <button type="button" @click="editingTrek = false">Cancel</button>
+        <button
+            type="button"
+            class="btn btn-secondary"
+            @click="showAddTrekForm = false"
+        >
+            Cancel
+        </button>
 
     </form>
-</div>
 
+    <div v-if="editingTrek" class="edit-form">
 
+        <h2>Edit Trek</h2>
+
+        <form class="trek-form" @submit.prevent="updateTrek">
+
+            <input class="form-control mb-3" v-model="editTrekData.trek_name" placeholder="Trek Name" required>
+            <input class="form-control mb-3" v-model="editTrekData.location" placeholder="Location" required>
+
+            <select class="form-select mb-3" v-model="editTrekData.difficulty" required>
+                <option>Easy</option>
+                <option>Moderate</option>
+                <option>Hard</option>
+            </select>
+
+            <input class="form-control mb-3" v-model="editTrekData.duration" type="number" min="1" placeholder="Duration" required>
+            <input class="form-control mb-3" v-model="editTrekData.available_slots" type="number" min="1" placeholder="Available Slots" required>
+            <input class="form-control mb-3" v-model="editTrekData.start_date" type="date" required>
+            <input class="form-control mb-3" v-model="editTrekData.end_date" type="date" required>
+
+            <textarea class="form-control mb-3" v-model="editTrekData.trek_description" placeholder="Description" required></textarea>
+
+            <button type="submit" class="btn btn-primary">Update Trek</button>
+            <button type="button" class="btn btn-secondary" @click="editingTrek = false">Cancel</button>
+
+        </form>
+    </div>
 
     <p v-if="trekError" class="error">{{ trekError }}</p>
 
-    <div class="table-container">
-        <table>
-            <thead>
+    <div class="table-container table-responsive">
+        <table class="table table-striped table-hover table-bordered align-middle">
+
+            <thead class="table-dark">
                 <tr>
                     <th>ID</th>
                     <th>Trek Name</th>
+                    <th>Description</th>
                     <th>Location</th>
                     <th>Difficulty</th>
                     <th>Duration</th>
@@ -660,295 +736,311 @@ async function getBookings() {
             </thead>
 
             <tbody>
-                <tr v-for="trek in treks" :key="trek.trek_id">
+                <tr v-for="trek in filteredTreks" :key="trek.trek_id">
                     <td>{{ trek.trek_id }}</td>
                     <td>{{ trek.trek_name }}</td>
+                    <td>{{ trek.trek_description }}</td>
                     <td>{{ trek.location }}</td>
                     <td>{{ trek.difficulty }}</td>
                     <td>{{ trek.duration }} days</td>
                     <td>{{ trek.available_slots }}</td>
                     <td>{{ trek.status }}</td>
                     <td>{{ trek.staff_id || 'Not Assigned' }}</td>
+
                     <td>
-    <button @click="startEdit(trek)">Edit</button>
-    <button @click="deleteTrek(trek.trek_id)">Delete</button>
-    </td>
+                        <button class="btn btn-warning btn-sm me-2" @click="startEdit(trek)">Edit</button>
+                        <button class="btn btn-danger btn-sm" @click="deleteTrek(trek.trek_id)">Delete</button>
+                    </td>
                 </tr>
 
-                <tr v-if="treks.length === 0">
-                    <td colspan="9">No treks found.</td>
+                <tr v-if="filteredTreks.length === 0">
+                    <td colspan="10" class="text-center text-muted py-3">No matching treks found.</td>
                 </tr>
             </tbody>
+
         </table>
     </div>
 
 </div>
 
-<div v-else-if="activeSection === 'Manage Staff'" class="section-content">
 
-    <h1>Manage Staff</h1>
+            <div v-else-if="activeSection === 'Manage Staff'" class="section-content">
 
-    <p v-if="staffMessage" class="success">{{ staffMessage }}</p>
-    <p v-if="staffError" class="error">{{ staffError }}</p>
 
-    <h2>Add New Staff</h2>
+                <p v-if="staffMessage" class="success alert alert-success">{{ staffMessage }}</p>
+                <p v-if="staffError" class="error alert alert-danger">{{ staffError }}</p>
 
-    <form class="staff-form" @submit.prevent="addStaff">
+                <div class="d-flex justify-content-end mb-3">
+                    <button
+                        type="button"
+                        class="btn btn-success"
+                        @click="showAddStaffForm = !showAddStaffForm"
+                    >
+                        {{ showAddStaffForm ? 'Close Form' : '+ Add Staff' }}
+                    </button>
+                </div>
 
-        <input v-model="newStaff.username" placeholder="Username" required>
-        <input v-model="newStaff.user_name" placeholder="Full Name" required>
-        <input v-model="newStaff.user_email" type="email" placeholder="Email" required>
-        <input v-model="newStaff.password" type="password" placeholder="Password" required>
-        <input v-model="newStaff.user_phone" placeholder="Phone Number" required>
-        <input v-model="newStaff.age" type="number" min="1" placeholder="Age">
+                <form v-if="showAddStaffForm" class="staff-form p-3 rounded border bg-light">
 
-        <select v-model="newStaff.gender">
-            <option value="">Select Gender</option>
-            <option>Male</option>
-            <option>Female</option>
-            <option>Other</option>
-        </select>
+                    <input v-model="newStaff.username" class="form-control mb-3" placeholder="Username" required>
 
-        <button type="submit">Create Staff</button>
-    </form>
+                    <input v-model="newStaff.user_name" class="form-control mb-3" placeholder="Full Name" required>
 
-<h2>Staff Members</h2>
+                    <input v-model="newStaff.user_email" type="email" class="form-control mb-3" placeholder="Email" required>
 
-<p v-if="staffListError" class="error">
-    {{ staffListError }}
-</p>
+                    <input v-model="newStaff.password" type="password" class="form-control mb-3" placeholder="Password" required>
 
-<table v-if="staff.length > 0" class="data-table">
+                    <input v-model="newStaff.user_phone" class="form-control mb-3" placeholder="Phone Number" required>
 
-<thead>
-    <tr>
-        <th>Staff ID</th>
-        <th>Name</th>
-        <th>Username</th>
-        <th>Email</th>
-        <th>Phone</th>
-        <th>Status</th>
-        <th>Action</th>
-    </tr>
-</thead>
+                    <input v-model="newStaff.age" type="number" min="1" class="form-control mb-3" placeholder="Age">
 
-<tbody>
-    <tr v-for="member in staff" :key="member.user_id">
-        <td>{{ member.user_id }}</td>
-        <td>{{ member.name }}</td>
-        <td>{{ member.username }}</td>
-        <td>{{ member.email }}</td>
-        <td>{{ member.phone }}</td>
-        <td>{{ member.status }}</td>
+                    <select v-model="newStaff.gender" class="form-select mb-3">
+                        <option value="">Select Gender</option>
+                        <option>Male</option>
+                        <option>Female</option>
+                        <option>Other</option>
+                    </select>
 
-<td>
-    <button
-        v-if="member.status === 'active'"
-        @click="updateStaffStatus(member, 'inactive')">
-        Block
-    </button>
+                    <button type="submit" class="btn btn-success">Create Staff</button>
+                </form>
 
-    <button
-        v-else
-        @click="updateStaffStatus(member, 'active')">
-        Unblock
-    </button>
-</td>
-    </tr>
-</tbody>
+                <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mt-4 mb-3">
+                    <h5 class="mb-0">Staff Members</h5>
+                    <input
+                        v-model="staffSearch"
+                        type="text"
+                        class="form-control"
+                        placeholder="Search staff by name, username, email or phone..."
+                        style="max-width: 350px;"
+                    >
+                </div>
 
-</table>
+                <p v-if="staffListError" class="error alert alert-danger">
+                    {{ staffListError }}
+                </p>
 
-<p v-else-if="!staffListError">
-    No staff members found.
-</p>
+                <div class="table-responsive mt-3">
+                    <table v-if="filteredStaff.length > 0" class="table table-striped table-hover table-bordered align-middle">
 
-</div>
+                        <thead class="table-dark">
+                            <tr>
+                                <th>Staff ID</th>
+                                <th>Name</th>
+                                <th>Username</th>
+                                <th>Email</th>
+                                <th>Phone</th>
+                                <th>Status</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
 
-<div v-else-if="activeSection === 'Assign Staff'" class="section-content">
+                        <tbody>
+                            <tr v-for="member in filteredStaff" :key="member.user_id">
+                                <td>{{ member.user_id }}</td>
+                                <td>{{ member.name }}</td>
+                                <td>{{ member.username }}</td>
+                                <td>{{ member.email }}</td>
+                                <td>{{ member.phone }}</td>
+                                <td>{{ member.status }}</td>
 
-    <h1>Assign Staff to Treks</h1>
+                                <td>
+                                    <button
+                                        v-if="member.status === 'active'"
+                                        class="btn btn-danger btn-sm"
+                                        @click="updateStaffStatus(member, 'inactive')">
+                                        Block
+                                    </button>
 
-    <p v-if="assignMessage" class="success">
-        {{ assignMessage }}
-    </p>
+                                    <button
+                                        v-else
+                                        class="btn btn-success btn-sm"
+                                        @click="updateStaffStatus(member, 'active')">
+                                        Unblock
+                                    </button>
+                                </td>
+                            </tr>
+                        </tbody>
 
-    <p v-if="assignError" class="error">
-        {{ assignError }}
-    </p>
+                    </table>
+                </div>
 
-    <h2>Assign Staff to Treks</h2>
+                <p v-if="filteredStaff.length === 0 && !staffListError" class="text-muted text-center py-3">
+                    No matching staff members found.
+                </p>
 
-<table class="data-table">
+            </div>
 
-    <thead>
-        <tr>
-            <th>Trek ID</th>
-            <th>Trek Name</th>
-            <th>Current Staff ID</th>
-            <th>Select Staff</th>
-            <th>Action</th>
-        </tr>
-    </thead>
+            <div v-else-if="activeSection === 'Assign Staff'" class="section-content">
 
-    <tbody>
-        <tr v-for="trek in treks" :key="trek.trek_id">
+                <p v-if="assignMessage" class="success alert alert-success">
+                    {{ assignMessage }}
+                </p>
 
-            <td>{{ trek.trek_id }}</td>
+                <p v-if="assignError" class="error alert alert-danger">
+                    {{ assignError }}
+                </p>
 
-            <td>{{ trek.trek_name }}</td>
 
-            <td>{{ trek.staff_id || 'Not Assigned' }}</td>
+                <div class="table-responsive">
+                    <table class="table table-striped table-hover table-bordered align-middle">
 
-            <td>
-                <select v-model="selectedStaff[trek.trek_id]">
-                    <option value="">Select Staff</option>
+                        <thead class="table-dark">
+                            <tr>
+                                <th>Trek ID</th>
+                                <th>Trek Name</th>
+                                <th>Current Staff ID</th>
+                                <th>Select Staff</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
 
-                    <option
-                        v-for="member in staff.filter(s => s.status === 'active')"
-                        :key="member.user_id"
-                        :value="member.user_id">
+                        <tbody>
+                            <tr v-for="trek in treks" :key="trek.trek_id">
 
-                        {{ member.name }} (ID: {{ member.user_id }})
+                                <td>{{ trek.trek_id }}</td>
 
-                    </option>
-                </select>
-            </td>
+                                <td>{{ trek.trek_name }}</td>
 
-            <td>
-                <button @click="assignStaff(trek)">
-                    Assign
-                </button>
-            </td>
+                                <td>{{ trek.staff_id || 'Not Assigned' }}</td>
 
-        </tr>
+                                <td>
+                                    <select v-model="selectedStaff[trek.trek_id]" class="form-select">
+                                        <option value="">Select Staff</option>
 
-        <tr v-if="treks.length === 0">
-            <td colspan="5">No treks found.</td>
-        </tr>
+                                        <option
+                                            v-for="member in staff.filter(s => s.status === 'active')"
+                                            :key="member.user_id"
+                                            :value="member.user_id">
 
-    </tbody>
-</table>
+                                            {{ member.name }} (ID: {{ member.user_id }})
 
-</div>
+                                        </option>
+                                    </select>
+                                </td>
 
-<div v-else-if="activeSection === 'Manage Users'" class="section-content">
+                                <td>
+                                    <button class="btn btn-primary btn-sm" @click="assignStaff(trek)">Assign</button>
+                                </td>
 
-    <h1>Manage Trekker Users</h1>
+                            </tr>
 
-    <p v-if="usersMessage" class="success">
-        {{ usersMessage }}
-    </p>
+                            <tr v-if="treks.length === 0">
+                                <td colspan="5" class="text-center text-muted py-3">No treks found.</td>
+                            </tr>
 
-    <p v-if="usersError" class="error">
-        {{ usersError }}
-    </p>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
 
-    <table v-if="users.length > 0" class="data-table">
+            <div v-else-if="activeSection === 'Manage Users'" class="section-content">
 
-        <thead>
-            <tr>
-                <th>User ID</th>
-                <th>Name</th>
-                <th>Username</th>
-                <th>Email</th>
-                <th>Phone</th>
-                <th>Status</th>
-                <th>Action</th>
-            </tr>
-        </thead>
+                <p v-if="usersMessage" class="success alert alert-success">
+                    {{ usersMessage }}
+                </p>
 
-        <tbody>
-            <tr v-for="user in users" :key="user.user_id">
-                <td>{{ user.user_id }}</td>
-                <td>{{ user.name }}</td>
-                <td>{{ user.username }}</td>
-                <td>{{ user.email }}</td>
-                <td>{{ user.phone }}</td>
-                <td>{{ user.status }}</td>
-                <td>
-    <button
-        v-if="user.status === 'active'"
-        @click="updateUserStatus(user, 'inactive')">
-        Deactivate
-    </button>
+                <p v-if="usersError" class="error alert alert-danger">
+                    {{ usersError }}
+                </p>
 
-    <button
-        v-if="user.status === 'inactive'"
-        @click="updateUserStatus(user, 'active')">
-        Activate
-    </button>
+                <div class="d-flex justify-content-end mb-3">
+                    <input
+                        v-model="usersSearch"
+                        type="text"
+                        class="form-control"
+                        placeholder="Search users by name, username, email or phone..."
+                        style="max-width: 350px;"
+                    >
+                </div>
 
-    <button
-        v-if="user.status !== 'blacklisted'"
-        @click="updateUserStatus(user, 'blacklisted')">
-        Blacklist
-    </button>
+                <div class="table-responsive">
+                    <table v-if="filteredUsers.length > 0" class="table table-striped table-hover table-bordered align-middle">
 
- <button
-    v-if="user.status === 'blacklisted'"
-    @click="updateUserStatus(user, 'active')">
-    Unblock
-</button>
-</td>
-            </tr>
-        </tbody>
+                        <thead class="table-dark">
+                            <tr>
+                                <th>User ID</th>
+                                <th>Name</th>
+                                <th>Username</th>
+                                <th>Email</th>
+                                <th>Phone</th>
+                                <th>Status</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
 
-    </table>
+                        <tbody>
+                            <tr v-for="user in filteredUsers" :key="user.user_id">
+                                <td>{{ user.user_id }}</td>
+                                <td>{{ user.name }}</td>
+                                <td>{{ user.username }}</td>
+                                <td>{{ user.email }}</td>
+                                <td>{{ user.phone }}</td>
+                                <td>{{ user.status }}</td>
 
-    <p v-else-if="!usersError">
-        No Trekker users found.
-    </p>
+                                <td>
+                                    <button v-if="user.status === 'active'" class="btn btn-danger btn-sm me-2" @click="updateUserStatus(user, 'inactive')">Deactivate</button>
 
-</div>
+                                    <button v-if="user.status === 'inactive'" class="btn btn-success btn-sm me-2" @click="updateUserStatus(user, 'active')">Activate</button>
 
-<div v-else-if="activeSection === 'Bookings'" class="section-content">
+                                    <button v-if="user.status !== 'blacklisted'" class="btn btn-warning btn-sm me-2" @click="updateUserStatus(user, 'blacklisted')">Blacklist</button>
 
-    <h1>All Booking Records</h1>
+                                    <button v-if="user.status === 'blacklisted'" class="btn btn-success btn-sm" @click="updateUserStatus(user, 'active')">Unblock</button>
 
-    <p v-if="bookingsError" class="error">
-        {{ bookingsError }}
-    </p>
+                                </td>
+                            </tr>
+                        </tbody>
 
-    <table v-if="bookings.length > 0" class="data-table">
+                    </table>
+                </div>
 
-        <thead>
-            <tr>
-                <th>Booking ID</th>
-                <th>User ID</th>
-                <th>Username</th>
-                <th>Trek ID</th>
-                <th>Trek Name</th>
-                <th>Booking Date</th>
-                <th>Booking Status</th>
-                <th>Payment Status</th>
-            </tr>
-        </thead>
+                <p v-if="filteredUsers.length === 0 && !usersError" class="text-muted text-center py-3">
+                    No matching Trekker users found.
+                </p>
 
-        <tbody>
-            <tr v-for="booking in bookings" :key="booking.booking_id">
-                <td>{{ booking.booking_id }}</td>
-                <td>{{ booking.user_id }}</td>
-                <td>{{ booking.username }}</td>
-                <td>{{ booking.trek_id }}</td>
-                <td>{{ booking.trek_name }}</td>
-                <td>{{ booking.booking_date }}</td>
-                <td>{{ booking.booking_status }}</td>
-                <td>{{ booking.payment_status || 'N/A' }}</td>
-            </tr>
-        </tbody>
-    </table>
+            </div>
 
-    <p v-else-if="!bookingsError">
-        No booking records found.
-    </p>
+            <div v-else-if="activeSection === 'Bookings'" class="section-content">
 
-</div>
+                <h3 class="mb-4">All Booking Records</h3>
 
-<div v-else class="section-content">
-    <h1>{{ activeSection }}</h1>
-    <p>This section will be implemented next.</p>
-</div>
+                <p v-if="bookingsError" class="error alert alert-danger">
+                    {{ bookingsError }}
+                </p>
+
+                <div class="table-responsive">
+                    <table v-if="bookings.length > 0" class="table table-striped table-hover table-bordered align-middle">
+
+                        <thead class="table-dark">
+                            <tr>
+                                <th>Booking ID</th>
+                                <th>User ID</th>
+                                <th>Username</th>
+                                <th>Trek ID</th>
+                                <th>Trek Name</th>
+                                <th>Booking Date</th>
+                                <th>Booking Status</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            <tr v-for="booking in bookings" :key="booking.booking_id">
+                                <td>{{ booking.booking_id }}</td>
+                                <td>{{ booking.user_id }}</td>
+                                <td>{{ booking.username }}</td>
+                                <td>{{ booking.trek_id }}</td>
+                                <td>{{ booking.trek_name }}</td>
+                                <td>{{ booking.booking_date }}</td>
+                                <td>{{ booking.booking_status }}</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <p v-if="bookings.length === 0 && !bookingsError" class="text-muted text-center py-3">
+                    No booking records found.
+                </p>
+
+            </div>
 
         </main>
     </div>

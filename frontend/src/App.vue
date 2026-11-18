@@ -19,6 +19,10 @@ function handleLogin(role) {
         currentPage.value = 'trekker'
     }
 }
+
+function handleLogout() {
+    currentPage.value = 'login'
+}
 </script>
 
 <template>
@@ -33,7 +37,18 @@ function handleLogin(role) {
         @show-login="currentPage = 'login'"
     />
 
-    <AdminDashboard v-else-if="currentPage === 'admin'" />
-    <StaffDashboard v-else-if="currentPage === 'staff'" />
-    <TrekkerDashboard v-else-if="currentPage === 'trekker'" />
+<AdminDashboard
+    v-else-if="currentPage === 'admin'"
+    @logout="handleLogout"
+/>
+
+<StaffDashboard
+    v-else-if="currentPage === 'staff'"
+    @logout="handleLogout"
+/>
+
+<TrekkerDashboard
+    v-else-if="currentPage === 'trekker'"
+    @logout="handleLogout"
+/>
 </template>

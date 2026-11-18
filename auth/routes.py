@@ -394,6 +394,7 @@ def get_all_treks():
         trek_list.append({
             "trek_id": trek.trek_id,
             "trek_name": trek.trek_name,
+            "trek_description": trek.trek_description,
             "location": trek.location,
             "difficulty": trek.difficulty,
             "duration": trek.duration,

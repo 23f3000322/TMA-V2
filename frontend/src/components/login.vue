@@ -38,7 +38,6 @@ async function loginUser() {
         sessionStorage.setItem('user_role', data.role)
 
         emit('login-success', data.role)
-
         message.value = 'Login successful!'
 
         console.log('Logged in as:', data.role)
@@ -46,46 +45,49 @@ async function loginUser() {
     } catch (err) {
         error.value = true
         message.value = 'Unable to connect to server'
-
         console.error(err)
     }
 }
 </script>
 
 <template>
-    <div class="login-container">
-        <h2>Trekking Management Application</h2>
-        <h3>Login</h3>
+    <div class="login-page">
+        <div class="login-container">
+            <h2>Trekker's Spot</h2>
+            <p class="login-subtitle">Your Trekking Destination Starts Here</p>
 
-        <form @submit.prevent="loginUser">
-            <input
-                type="text"
-                v-model="username"
-                placeholder="Enter Username"
-                required
-            />
+            <h3>Login</h3>
 
-            <input
-                type="password"
-                v-model="password"
-                placeholder="Enter Password"
-                required
-            />
+            <form @submit.prevent="loginUser">
+                <input
+                    type="text"
+                    v-model="username"
+                    placeholder="Enter Username"
+                    required
+                />
 
-            <button type="submit">
-                Login
-            </button>
-        </form>
+                <input
+                    type="password"
+                    v-model="password"
+                    placeholder="Enter Password"
+                    required
+                />
 
-        <p v-if="message" :class="{ error: error, success: !error }">
-            {{ message }}
-        </p>
+                <button type="submit">
+                    Login
+                </button>
+            </form>
 
-        <p>
-            Don't have an account?
-            <button type="button" @click="emit('show-register')">
-                Register
-            </button>
-        </p>
+            <p v-if="message" :class="{ error: error, success: !error }">
+                {{ message }}
+            </p>
+
+            <p class="register-text">
+                Don't have an account?
+                <button type="button" @click="emit('show-register')">
+                    Register
+                </button>
+            </p>
+        </div>
     </div>
 </template>
