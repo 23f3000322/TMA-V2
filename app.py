@@ -5,13 +5,21 @@ from flask_jwt_extended import JWTManager
 from werkzeug.security import generate_password_hash
 from auth.routes import auth_bp
 from flask_mail import Mail
-
+from flask_caching import Cache
 
 from flask_cors import CORS
 
 app = Flask(__name__)
 CORS(app, resources={r"/api/*": {"origins": "http://localhost:5173"}})
 app.config.from_object(Config)
+
+app.config["CACHE_TYPE"] = "RedisCache"
+app.config["CACHE_REDIS_HOST"] = "localhost"
+app.config["CACHE_REDIS_PORT"] = 6379
+app.config["CACHE_REDIS_DB"] = 2
+app.config["CACHE_DEFAULT_TIMEOUT"] = 60
+
+cache = Cache(app)
 
 mail = Mail(app)
 

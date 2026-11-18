@@ -7,8 +7,14 @@ from flask_jwt_extended import create_access_token
 from auth.permissions import role_required
 from flask_jwt_extended import get_jwt_identity, jwt_required
 from datetime import datetime
+from flask import current_app
 
 auth_bp = Blueprint("auth", __name__)
+
+def clear_trek_cache():
+    from flask import current_app
+    cache = next(iter(current_app.extensions["cache"].values()))
+    cache.delete("open_treks")
 
 
 
@@ -339,6 +345,7 @@ def update_trek(trek_id):
             )
 
     db.session.commit()
+    clear_trek_cache()
     return jsonify({"message": "Trek updated successfully"}), 200
 
 
@@ -366,6 +373,7 @@ def delete_trek(trek_id):
 
     db.session.delete(trek)
     db.session.commit()
+    clear_trek_cache()
 
     return jsonify({"message": "Trek deleted successfully"}), 200
 
@@ -668,6 +676,7 @@ def update_trek_slots(trek_id):
 
     trek.available_slots = slots
     db.session.commit()
+    clear_trek_cache()
 
     return jsonify({
         "message": "Available slots updated successfully",
@@ -698,6 +707,7 @@ def update_trek_status(trek_id):
 
     trek.status = status
     db.session.commit()
+    clear_trek_cache()
 
     return jsonify({
         "message": "Trek status updated successfully",
@@ -779,6 +789,7 @@ def update_trek_progress(trek_id):
         )
 
     db.session.commit()
+    clear_trek_cache()
 
     return jsonify({
         "message": "Trek progress updated successfully",
@@ -914,25 +925,34 @@ def update_trekker_profile():
 @role_required("Trekker")
 def get_available_treks():
 
-    treks = Trek.query.filter_by(status="Open").all()
+    cache = next(iter(current_app.extensions["cache"].values()))
 
-    trek_list = []
+    trek_list = cache.get("open_treks")
 
-    for trek in treks:
-        trek_list.append({
-            "trek_id": trek.trek_id,
-            "trek_name": trek.trek_name,
-            "location": trek.location,
-            "difficulty": trek.difficulty,
-            "duration": trek.duration,
-            "available_slots": trek.available_slots,
-            "trek_description": trek.trek_description,
-            "start_date": trek.start_date.isoformat(),
-            "end_date": trek.end_date.isoformat(),
-            "progress_status": trek.progress_status
-        })
+    if trek_list is None:
+
+        treks = Trek.query.filter_by(status="Open").all()
+
+        trek_list = []
+
+        for trek in treks:
+            trek_list.append({
+                "trek_id": trek.trek_id,
+                "trek_name": trek.trek_name,
+                "location": trek.location,
+                "difficulty": trek.difficulty,
+                "duration": trek.duration,
+                "available_slots": trek.available_slots,
+                "trek_description": trek.trek_description,
+                "start_date": trek.start_date.isoformat(),
+                "end_date": trek.end_date.isoformat(),
+                "progress_status": trek.progress_status
+            })
+
+        cache.set("open_treks", trek_list, timeout=60)
 
     return jsonify(trek_list), 200
+
 
 
 
@@ -1118,7 +1138,6 @@ def cancel_trek_booking(booking_id):
     }), 200
 
 ## csv implememted here
-
 
 @auth_bp.route("/trekker/export-history", methods=["POST"])
 @role_required("Trekker")
