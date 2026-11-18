@@ -1116,3 +1116,21 @@ def cancel_trek_booking(booking_id):
         "booking_status": booking.booking_status,
         "available_slots": trek.available_slots
     }), 200
+
+## csv implememted here
+
+
+@auth_bp.route("/trekker/export-history", methods=["POST"])
+@role_required("Trekker")
+def request_trekking_history_export():
+
+    user_id = int(get_jwt_identity())
+
+    from tasks import export_trekking_history
+
+    task = export_trekking_history.delay(user_id)
+
+    return jsonify({
+        "message": "Your trekking history export has been submitted. You will receive an email when it is ready.",
+        "task_id": task.id
+    }), 202

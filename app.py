@@ -4,12 +4,16 @@ from config import Config
 from flask_jwt_extended import JWTManager
 from werkzeug.security import generate_password_hash
 from auth.routes import auth_bp
+from flask_mail import Mail
+
 
 from flask_cors import CORS
 
 app = Flask(__name__)
 CORS(app, resources={r"/api/*": {"origins": "http://localhost:5173"}})
 app.config.from_object(Config)
+
+mail = Mail(app)
 
 jwt = JWTManager(app)
 

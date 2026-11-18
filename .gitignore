@@ -21,3 +21,7 @@ dump.rdb
 
 # IDE
 .vscode/
+
+# Generated files
+exports/
+celerybeat-schedule
