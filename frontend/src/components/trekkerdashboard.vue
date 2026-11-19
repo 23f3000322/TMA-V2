@@ -12,6 +12,7 @@ const emit = defineEmits(['logout'])
 
 
 const treks = ref([])
+const selectedTrek = ref(null)
 
 const searchQuery = ref('')
 const searchDifficulty = ref('')
@@ -98,6 +99,14 @@ async function searchTreks() {
     }
 }
 
+
+function viewTrekDetails(trek) {
+    selectedTrek.value = trek
+}
+
+function backToTrekList() {
+    selectedTrek.value = null
+}
 
 
 async function bookTrek(trek_id) {
@@ -342,7 +351,7 @@ onMounted(getProfile)
                     </div>
                 </div>
 
-                <div v-if="section === 'profile'">
+                <div v-if="section === 'profile'" class="profile-section">
                     <h2>My Profile</h2>
 
                     <p v-if="error" class="error text-danger">{{ error }}</p>
@@ -382,7 +391,7 @@ onMounted(getProfile)
                     </div>
                 </div>
 
-                <div v-if="section === 'treks'">
+                <div v-if="section === 'treks'" class="browse-treks-section">
                     <h2>Browse Treks</h2>
 
                     <p v-if="error" class="error text-danger">{{ error }}</p>
@@ -408,21 +417,48 @@ onMounted(getProfile)
                         <p v-if="error" class="error text-danger">{{ error }}</p>
                     </div>
 
-                    <div v-for="trek in treks" :key="trek.trek_id" class="trek-card card">
-                        <h3>{{ trek.trek_name }}</h3>
-                        <p>Location: {{ trek.location }}</p>
-                        <p>Difficulty: {{ trek.difficulty }}</p>
-                        <p>Duration: {{ trek.duration }} days</p>
-                        <p>Available Slots: {{ trek.available_slots }}</p>
-                        <p>Start Date: {{ trek.start_date }}</p>
-                        <p>End Date: {{ trek.end_date }}</p>
-                        <p>Description: {{ trek.trek_description }}</p>
-                        <button class="btn btn-success" @click="bookTrek(trek.trek_id)">
-                            Book Trek
-                        </button>
+                    <div v-if="!selectedTrek" class="table-responsive">
+                        <table class="table table-bordered table-hover align-middle">
+                            <thead>
+                                <tr>
+                                    <th>Trek Name</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr v-for="trek in treks" :key="trek.trek_id">
+                                    <td>{{ trek.trek_name }}</td>
+                                    <td>
+                                        <button class="btn btn-primary btn-sm" @click="viewTrekDetails(trek)">
+                                            View Details
+                                        </button>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
                     </div>
 
-                    <p v-if="treks.length === 0 && !error" class="text-muted">No matching treks found.</p>
+                    <div v-if="selectedTrek" class="card p-4 mb-3">
+                        <h3>{{ selectedTrek.trek_name }}</h3>
+                        <p>Location: {{ selectedTrek.location }}</p>
+                        <p>Difficulty: {{ selectedTrek.difficulty }}</p>
+                        <p>Duration: {{ selectedTrek.duration }} days</p>
+                        <p>Available Slots: {{ selectedTrek.available_slots }}</p>
+                        <p>Start Date: {{ selectedTrek.start_date }}</p>
+                        <p>End Date: {{ selectedTrek.end_date }}</p>
+                        <p>Description: {{ selectedTrek.trek_description }}</p>
+
+                        <div class="d-flex gap-2">
+                            <button class="btn btn-success" @click="bookTrek(selectedTrek.trek_id)">
+                                Book Trek
+                            </button>
+                            <button class="btn btn-secondary" @click="backToTrekList">
+                                Back
+                            </button>
+                        </div>
+                    </div>
+
+                    <p v-if="treks.length === 0 && !error && !selectedTrek" class="text-muted">No matching treks found.</p>
                 </div>
 
                 <div v-if="section === 'bookings'">

@@ -93,7 +93,7 @@ body {
     color: #2563eb;
 }
 
-/* Content Sections */
+
 .section-content {
     background: white;
     padding: 25px;
@@ -1183,7 +1183,7 @@ tr:nth-child(even) {
     background: #f3f6f4;
 }
 
-/* Header */
+
 .trekker-header {
     background: white;
     padding: 25px 30px;
@@ -1523,5 +1523,39 @@ tr:nth-child(even) {
 @media (max-width: 600px) {
     .staff-form {
         grid-template-columns: 1fr;
+    }
+}
+
+.trekker-content > .profile-section,
+.trekker-content .profile-section {
+    display: block !important;
+    grid-column: 1 / -1 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    box-sizing: border-box;
+}
+
+.trekker-content .profile-section .profile-form,
+.trekker-content form.profile-form {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    box-sizing: border-box;
+}
+
+.trekker-content .profile-section .profile-form input,
+.trekker-content .profile-section .profile-form select,
+.trekker-content form.profile-form input,
+.trekker-content form.profile-form select {
+    width: 100% !important;
+    min-width: 0;
+    box-sizing: border-box;
+}
+
+@media (max-width: 600px) {
+    .trekker-content .profile-section .profile-form,
+    .trekker-content form.profile-form {
+        grid-template-columns: 1fr !important;
     }
 }
